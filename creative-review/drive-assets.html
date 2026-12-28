@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Assets</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --meta-accent: #3B5BDB; --meta-tint: #EEF2FF;
+    --google-accent: #16A34A; --google-tint: #E6F4EC;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f5f5f7;
+  }
+  .app { display: flex; min-height: 100vh; }
+  nav {
+    width: 260px; flex-shrink: 0;
+    background: #ffffff; border-right: 1px solid #e2e2e6;
+    overflow-y: auto; padding: 12px 0;
+  }
+  nav h1 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #8a8a8e; margin: 4px 20px 10px; font-weight: 600;
+  }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li a {
+    display: block; padding: 10px 20px; color: #333; text-decoration: none;
+    font-size: 14px; border-left: 3px solid transparent;
+  }
+  nav li a:hover { background: #f0f0f2; }
+  nav li a.active { background: #eaf1fd; border-left-color: #1a73e8; color: #1a73e8; font-weight: 600; }
+  main { flex: 1; min-width: 0; padding: 20px 24px 60px; max-width: 1400px; }
+  h2.campaign-title { margin: 0 0 16px; font-size: 20px; color: #222; }
+  h4.block-heading {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #8a8a8e; margin: 20px 0 8px; font-weight: 700;
+  }
+  h4.block-heading:first-child { margin-top: 0; }
+
+  .status { color: #8a8a8e; font-size: 14px; padding: 16px 0; }
+  .status.error { color: #c0392b; white-space: pre-wrap; }
+
+  /* Meta Ads and Google Ads are now two distinct full-width sections, each
+     stacked vertically (Meta first, then Google), each with its OWN 2-column
+     card grid inside - not side by side as two columns of one grid, which
+     desynced badly the moment one side had a "Campaign details" block the
+     other didn't. The section header itself carries the format's colour. */
+  .ads-section { margin-bottom: 36px; }
+  .ads-section > h3 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
+    font-weight: 800; margin: 0 0 18px; padding: 7px 14px; border-radius: 999px;
+    display: inline-block;
+  }
+  .ads-section.meta > h3 { color: var(--meta-accent); background: var(--meta-tint); }
+  .ads-section.google > h3 { color: var(--google-accent); background: var(--google-tint); }
+
+  /* Organic Posts section - reuses the ads-section shell/colours (Meta's
+     blue, since these are Facebook/Instagram posts) rather than a third
+     accent colour, consistent with the creative-group headings' "both/meta"
+     blue-reuse decision above. Link-out only, no iframe preview: Facebook's
+     Page Plugin reliably shows "Video Unavailable" for these posts, so a
+     broken-looking embed was worse than just linking out (Lionel's call). */
+  .organic-section > h3 { color: var(--meta-accent); background: var(--meta-tint); }
+  .organic-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 900px) {
+    .organic-grid { grid-template-columns: 1fr; }
+  }
+  .organic-card {
+    background: #fff; border: 1px solid #e2e2e6; border-left: 3px solid var(--meta-accent);
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .organic-card h4 { margin: 0 0 8px; font-size: 14px; color: #222; }
+  .fb-open-link {
+    display: inline-block; font-size: 13px; font-weight: 600;
+    color: var(--meta-accent); text-decoration: none;
+  }
+  .fb-open-link:hover { text-decoration: underline; }
+  .organic-card .status.error { padding: 8px 0; font-size: 13px; }
+  @media (prefers-color-scheme: dark) {
+    .organic-card { background: #2c2c2e; border-color: #3a3a3c; }
+    .organic-card h4 { color: #eee; }
+  }
+
+  /* Shared card shell for one copy variant (Meta: one hook/body/headline
+     row; Google: one PMax asset group), 2-per-row via real CSS Grid so two
+     cards in the same row always start at the same top edge regardless of
+     how tall either one's content is - no masonry/flex drift. */
+  .copy-group-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 900px) {
+    .copy-group-grid { grid-template-columns: 1fr; }
+  }
+  .google-group-card, .copy-card {
+    background: #fff; border: 1px solid #e2e2e6; border-left: 3px solid transparent;
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .ads-section.meta .google-group-card, .ads-section.meta .copy-card { border-left-color: var(--meta-accent); }
+  .ads-section.google .google-group-card, .ads-section.google .copy-card { border-left-color: var(--google-accent); }
+  .google-group-card h4, .copy-card h4 { margin: 0; font-size: 14px; color: #222; }
+  .copy-card-meta { margin-top: 4px; font-size: 12px; color: #8a8a8e; word-break: break-word; }
+  .google-group-meta { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .google-group-meta-row { font-size: 12px; word-break: break-word; }
+  .google-group-meta-label { color: #8a8a8e; font-weight: 600; margin-right: 5px; }
+  .google-group-meta-value { color: #333; }
+  .google-group-card h5, .copy-card h5 {
+    margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em;
+    color: #8a8a8e; font-weight: 700;
+  }
+  .copy-card-body { margin: 8px 0 0; font-size: 13px; color: #333; white-space: pre-line; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    display: inline-block; background: #f0f0f2; color: #333; font-size: 12px;
+    padding: 4px 9px; border-radius: 999px; line-height: 1.3;
+  }
+  ul.line-list { margin: 0; padding-left: 18px; font-size: 13px; color: #333; }
+  ul.line-list li { margin-bottom: 2px; }
+  .google-group-controls {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px;
+  }
+  .google-group-controls textarea {
+    flex: 1; min-width: 200px; min-height: 48px; font: inherit; padding: 6px;
+    border: 1px solid #ccc; border-radius: 6px; resize: vertical;
+  }
+
+  /* Campaign-level info, shown once per section above that section's cards -
+     Meta's own campaign-constant fields, or Google's (GOOGLE_CAMPAIGN_INFO_HEADERS).
+     Given its own tinted background (not plain white, matching the section's
+     colour) so it reads as a distinct block from the copy/asset-group cards
+     below it instead of fusing into one undifferentiated white mass - most
+     noticeable when several fields are still unset and the grid is mostly
+     placeholder text. */
+  .field-grid { display: grid; grid-template-columns: 180px 1fr; border: 1px solid #e2e2e6; border-left: 3px solid var(--meta-accent); border-radius: 10px; overflow: hidden; background: var(--meta-tint); }
+  .ads-section.google .field-grid { border-left-color: var(--google-accent); background: var(--google-tint); }
+  .field-grid .field-label, .field-grid .field-value {
+    padding: 9px 14px; border-top: 1px solid #eee; font-size: 13px;
+  }
+  .field-grid > :nth-child(-n+2) { border-top: none; }
+  .field-label {
+    font-weight: 700; color: #444; text-transform: uppercase; font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .field-value { color: #222; white-space: pre-line; word-break: break-word; }
+  .field-value:empty::before { content: "-"; color: #999; }
+
+  .save-indicator {
+    display: inline-block; font-size: 12px; font-weight: 600; color: #8a8a8e;
+    margin-left: 8px; white-space: nowrap;
+  }
+  .save-indicator.pending { color: #b8860b; }
+  .save-indicator.ok { color: #1a8a3e; }
+  .save-indicator.err { color: #c0392b; }
+
+  /* Creative group headings (grouped by saved Channels applicability, not
+     just media type) - blue for anything Meta-usable (including "both",
+     per Lionel's explicit call to reuse blue there rather than a third
+     colour), green for Google-only, neutral grey for not yet classified. */
+  .creative-group-heading.creative-heading-both,
+  .creative-group-heading.creative-heading-meta { color: var(--meta-accent); }
+  .creative-group-heading.creative-heading-google { color: var(--google-accent); }
+  .creative-group-heading.creative-heading-none { color: #8a8a8e; }
+
+  /* Static creatives and videos: a real two-column grid instead of a single
+     narrow (max 420px) card stacked one-per-row, which left most of the
+     page blank on anything wider than a phone. */
+  .asset-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px; max-width: 900px;
+  }
+  @media (max-width: 720px) {
+    .asset-grid { grid-template-columns: 1fr; }
+  }
+  .asset-block {
+    background: #fff; border: 1px solid #e2e2e6; border-radius: 10px;
+    overflow: hidden;
+  }
+  .asset-block h4 {
+    margin: 0; padding: 8px 14px; font-size: 13px; font-weight: 700;
+    color: #444; background: #fafafa; border-bottom: 1px solid #eee;
+    word-break: break-all;
+  }
+  .asset-block img { display: block; width: 100%; height: auto; background: #f0f0f2; }
+  /* padding-top is set inline per-video from its real aspect ratio (Drive's
+     videoMediaMetadata), falling back to 16:9 only when that's unavailable. */
+  .asset-block .video-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+  .asset-block .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .asset-feedback {
+    display: grid; grid-template-columns: 110px 1fr; gap: 0;
+    border-top: 1px solid #eee;
+  }
+  .asset-feedback > div { padding: 9px 14px; font-size: 13px; }
+  .asset-feedback .field-label { font-weight: 700; color: #444; text-transform: uppercase; font-size: 11px; }
+  .asset-feedback label.checkbox { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin-right: 12px; }
+  .asset-feedback textarea {
+    width: 100%; min-height: 50px; font: inherit; padding: 6px;
+    border: 1px solid #ccc; border-radius: 6px; resize: vertical;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --meta-accent: #91A4FF; --meta-tint: rgba(59, 91, 219, 0.22);
+      --google-accent: #4ADE80; --google-tint: rgba(22, 163, 74, 0.2);
+    }
+    html, body { background: #1c1c1e; }
+    nav { background: #2c2c2e; border-right-color: #3a3a3c; }
+    nav li a { color: #ddd; }
+    nav li a:hover { background: #3a3a3c; }
+    nav li a.active { background: #1e3a5f; }
+    h2.campaign-title { color: #eee; }
+    .asset-block, .google-group-card, .copy-card { background: #2c2c2e; border-color: #3a3a3c; }
+    .field-grid { background: var(--meta-tint); border-color: #3a3a3c; }
+    .ads-section.google .field-grid { background: var(--google-tint); }
+    .asset-block h4 { background: #262628; }
+    .field-grid .field-label, .field-grid .field-value, .asset-feedback, .google-group-controls { border-color: #3a3a3c; }
+    .field-label, .asset-feedback .field-label { color: #bbb; }
+    .field-value { color: #eee; }
+    .asset-block img { background: #1c1c1e; }
+    .google-group-card h4, .copy-card h4 { color: #eee; }
+    .copy-card-body { color: #ddd; }
+    .pill { background: #3a3a3c; color: #eee; }
+    ul.line-list { color: #ddd; }
+    .google-group-meta-value { color: #ddd; }
+    .creative-group-heading.creative-heading-none { color: #9a9a9e; }
+  }
+  @media (max-width: 720px) {
+    .field-grid, .asset-feedback { grid-template-columns: 130px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav>
+    <h1>Campaigns</h1>
+    <ul id="nav-list"></ul>
+  </nav>
+  <main>
+    <h2 class="campaign-title" id="campaign-title">Select a campaign</h2>
+    <div id="content"><div class="status">Choose a campaign from the left.</div></div>
+  </main>
+</div>
+
+<script>
+  const IMAGE_FULL = (id) => `https://drive.google.com/thumbnail?sz=w2000&id=${id}`;
+  const VIDEO_PREVIEW = (id) => `https://drive.google.com/file/d/${id}/preview`;
+
+  // Which sheet headers form the Meta copy fields vs. the once-only
+  // campaign-info block. "headlines?" also matches the Google tab's
+  // "Headline N"/"Long Headline N" columns, which is fine - that tab never
+  // reaches renderMetaCopyCards (it's gated on HOOK_PATTERN/BODY_PATTERN,
+  // which only exist on a Meta-shaped tab).
+  const COPY_TABLE_PATTERN = /copy number|hook concepts|body copy|headlines?/i;
+  const COPY_NUMBER_PATTERN = /copy number/i;
+  const HOOK_PATTERN = /hook concepts/i;
+  const BODY_PATTERN = /body copy/i;
+  const META_HEADLINE_PATTERN = /^headlines?:?$/i; // Meta's single field, not Google's "Headline N"
+  const APPROVED_PATTERN = /approved/i;
+  const FEEDBACK_PATTERN = /feedback/i;
+  const HEADLINE_PATTERN = /^headline \d+$/i;
+  const LONG_HEADLINE_PATTERN = /^long headline \d+$/i;
+  const DESCRIPTION_PATTERN = /^description \d+$/i;
+  const GOOGLE_META_FIELDS = ['Category', 'Final URL', 'Display Path 1', 'Display Path 2', 'Business Name', 'Call To Action'];
+
+  // The Google tab's own campaign-constant columns (added alongside Meta's
+  // matching field names, same literal header strings) - an explicit
+  // allowlist rather than the broad "anything not copy-shaped" exclusion
+  // Meta's own campaign-info grid uses, because Google's per-asset-group
+  // columns (Category, Final URL, Business Name, Call To Action, Search
+  // Themes, etc.) are NOT campaign-constant and must not leak into this grid.
+  const GOOGLE_CAMPAIGN_INFO_HEADERS = [
+    'CAMPAIGN AIM:', 'MEDIA CHANNELS:', 'CAMPAIGN OBJECTIVE:', 'CAMPAIGN SETTINGS:',
+    'CAMPAIGN NAME:', 'BUDGET:', 'WHEN TO LAUNCH:', 'TARGET COUNTRIES:',
+    'AD SETS:', 'AUDIENCE EXCLUSIONS:', 'CREATIVE FORMAT CONFIGURATIONS:', 'URL Parameters:',
+  ];
+
+  // The two ad-copy formats a campaign sheet's tabs can hold, in display
+  // order (Meta section renders before Google on the page). "Meta" falls
+  // back to the backend's own first-tab default when no tab is literally
+  // named "Meta" (older campaign sheets predate this convention). "Google"
+  // has no fallback - most campaigns don't have a Google tab yet, and
+  // that's not an error, just nothing to show.
+  const FORMATS = [
+    { key: 'Meta', fallbackToDefaultTab: true },
+    { key: 'Google', fallbackToDefaultTab: false },
+  ];
+
+  // Organic Posts: a campaign sheet's tab literally named this holds
+  // {Label, Facebook Post URL, Approved, Feedback} rows - each row renders
+  // as a real embedded Facebook post (the Page Plugin iframe), not a Drive
+  // thumbnail/link, since the content lives on Facebook, not in Drive. No
+  // fallback-to-default-tab (same reasoning as Google: most campaigns don't
+  // have one yet, and that's not an error, just nothing to show).
+  const ORGANIC_TAB_NAME = 'Organic Posts';
+  const FACEBOOK_URL_HEADER_PATTERN = /facebook.*url/i;
+  const LABEL_HEADER_PATTERN = /^label$/i;
+
+  // Creative groups, by saved Channels applicability - in display order.
+  // "both" and "meta" both read as blue (Lionel's explicit call: reuse
+  // Meta's blue for "both" rather than inventing a third colour).
+  const CREATIVE_GROUPS = [
+    { key: 'both', label: 'Applicable for Meta Ads & Google Ads', cls: 'creative-heading-both' },
+    { key: 'meta', label: 'Applicable for Meta Ads', cls: 'creative-heading-meta' },
+    { key: 'google', label: 'Applicable for Google Ads', cls: 'creative-heading-google' },
+    { key: 'none', label: 'Not yet classified', cls: 'creative-heading-none' },
+  ];
+
+  let CAMPAIGNS = [];
+  let API_ENDPOINT = null;
+
+  const navList = document.getElementById('nav-list');
+  const content = document.getElementById('content');
+  const titleEl = document.getElementById('campaign-title');
+
+  function renderNav(activeId) {
+    navList.innerHTML = '';
+    CAMPAIGNS.forEach(c => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '?folder=' + encodeURIComponent(c.folderId);
+      a.textContent = c.label;
+      if (c.folderId === activeId) a.classList.add('active');
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        loadCampaign(c, true);
+      });
+      li.appendChild(a);
+      navList.appendChild(li);
+    });
+  }
+
+  function apiUrl(params) {
+    const url = new URL(API_ENDPOINT);
+    Object.entries(params).forEach(([k, v]) => { if (v != null) url.searchParams.set(k, v); });
+    return url.toString();
+  }
+
+  async function postUpdate(body) {
+    const res = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      // text/plain avoids the CORS preflight an application/json body would
+      // trigger; the backend parses the text as JSON itself.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error || 'Unknown error.');
+    return result;
+  }
+
+  // sheetRef.name is null when a format's read fell back to the backend's
+  // default first tab (no tab literally named "Meta") - omitting sheetName
+  // on save then too keeps the write targeting that SAME tab the read came
+  // from. folderId lets the backend authorize the write with one targeted
+  // check instead of scanning every known folder.
+  function rowSavePayload(sheetRef, row, updates) {
+    const payload = { sheetId: sheetRef.id, row, updates, folderId: sheetRef.folderId };
+    if (sheetRef.name) payload.sheetName = sheetRef.name;
+    return payload;
+  }
+
+  // A debounced save that hasn't fired yet is lost if the page closes,
+  // reloads, or navigates away first - that happened once already (a typed
+  // comment that never reached the Sheet). Every attachAutoSave field
+  // registers a flush function here, and pagehide/visibilitychange flush
+  // anything still pending via sendBeacon, which (unlike fetch) is not
+  // cancelled when the page is being torn down.
+  const pendingFlushers = new Set();
+  function flushAllPending() {
+    pendingFlushers.forEach(flush => flush());
+  }
+  window.addEventListener('pagehide', flushAllPending);
+  window.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushAllPending();
+  });
+
+  // Wires a checkbox or textarea to auto-save. `buildPayload(value)` returns
+  // the exact POST body for the current value - used both for the normal
+  // fetch-based save (checkboxes immediately, text fields debounced + on
+  // blur) and for the emergency sendBeacon flush on unload.
+  function attachAutoSave(el, statusEl, buildPayload) {
+    let debounceTimer = null;
+    let hasPending = false;
+
+    function currentValue() {
+      return el.type === 'checkbox' ? el.checked : el.value;
+    }
+
+    async function doSave() {
+      hasPending = false;
+      statusEl.textContent = 'Saving…';
+      statusEl.className = 'save-indicator';
+      try {
+        const result = await postUpdate(buildPayload(currentValue()));
+        if (!result.ok) throw new Error(result.error || 'Unknown error.');
+        statusEl.textContent = 'Saved ✓';
+        statusEl.className = 'save-indicator ok';
+        setTimeout(() => { if (statusEl.textContent === 'Saved ✓') statusEl.textContent = ''; }, 2500);
+      } catch (err) {
+        statusEl.textContent = 'Error: ' + err.message;
+        statusEl.className = 'save-indicator err';
+      }
+    }
+
+    function flushNow() {
+      if (!hasPending) return;
+      hasPending = false;
+      clearTimeout(debounceTimer);
+      try {
+        const blob = new Blob([JSON.stringify(buildPayload(currentValue()))], { type: 'text/plain' });
+        navigator.sendBeacon(API_ENDPOINT, blob);
+      } catch (err) {
+        // Best-effort only, nothing more we can do once the page is closing.
+      }
+    }
+    pendingFlushers.add(flushNow);
+
+    if (el.type === 'checkbox') {
+      el.addEventListener('change', doSave);
+    } else {
+      el.addEventListener('input', () => {
+        hasPending = true;
+        statusEl.textContent = 'Unsaved…';
+        statusEl.className = 'save-indicator pending';
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(doSave, 600);
+      });
+      el.addEventListener('blur', () => {
+        if (!hasPending) return;
+        clearTimeout(debounceTimer);
+        doSave();
+      });
+    }
+  }
+
+  // Fetches one format's tab for one campaign sheet file. Returns a
+  // sheetSections entry, never throws - a missing/broken tab degrades to
+  // either a quiet skip (Google tab just doesn't exist yet) or a visible
+  // error section (anything else), same as before.
+  async function fetchFormatSection(sheet, format, folderId) {
+    const sheetRef = { id: sheet.id, folderId, name: format.key };
+    try {
+      const res = await fetch(apiUrl({ action: 'sheet', sheetId: sheet.id, sheetName: format.key, folderId }));
+      const data = await res.json();
+      if (data.ok && data.headers.length) {
+        return { sheet, format: format.key, sheetRef, sheetData: data };
+      }
+      if (!format.fallbackToDefaultTab) {
+        if (/not found/i.test(data.error || '')) return null; // no tab of this format yet - not an error
+        return { sheet, format: format.key, sheetRef, error: data.error || 'Unknown error reading the sheet.' };
+      }
+    } catch (err) {
+      if (!format.fallbackToDefaultTab) return { sheet, format: format.key, sheetRef, error: err.message };
+    }
+
+    // Meta-only fallback: no tab literally named "Meta" on this sheet
+    // (older campaigns) - read whatever the backend treats as the default
+    // (first) tab instead, and save back to that same unnamed tab.
+    try {
+      const res = await fetch(apiUrl({ action: 'sheet', sheetId: sheet.id, folderId }));
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Unknown error reading the sheet.');
+      return { sheet, format: format.key, sheetRef: { ...sheetRef, name: null }, sheetData: data };
+    } catch (err) {
+      return { sheet, format: format.key, sheetRef: { ...sheetRef, name: null }, error: err.message };
+    }
+  }
+
+  // Fetches the Organic Posts tab, if this campaign's sheet has one. No
+  // fallback-to-default-tab (same as Google) - most campaigns don't have
+  // this tab, and that's not an error, just nothing to show.
+  async function fetchOrganicSection(sheet, folderId) {
+    const sheetRef = { id: sheet.id, folderId, name: ORGANIC_TAB_NAME };
+    try {
+      const res = await fetch(apiUrl({ action: 'sheet', sheetId: sheet.id, sheetName: ORGANIC_TAB_NAME, folderId }));
+      const data = await res.json();
+      if (data.ok && data.headers.length) return { sheet, sheetRef, sheetData: data };
+      if (/not found/i.test(data.error || '')) return null; // no Organic Posts tab yet - not an error
+      return { sheet, sheetRef, error: data.error || 'Unknown error reading the sheet.' };
+    } catch (err) {
+      return { sheet, sheetRef, error: err.message };
+    }
+  }
+
+  async function loadCampaign(campaign, pushState) {
+    titleEl.textContent = campaign.label;
+    content.innerHTML = '<div class="status">Loading…</div>';
+    renderNav(campaign.folderId);
+
+    if (pushState) {
+      const url = new URL(location.href);
+      url.searchParams.set('folder', campaign.folderId);
+      history.pushState({ folder: campaign.folderId }, '', url);
+    }
+
+    if (!API_ENDPOINT || API_ENDPOINT.includes('REPLACE_WITH')) {
+      content.innerHTML = '<div class="status error">config.json\'s "apiEndpoint" is not set.</div>';
+      return;
+    }
+
+    let folderData;
+    try {
+      const res = await fetch(apiUrl({ action: 'folder', folderId: campaign.folderId }));
+      folderData = await res.json();
+      if (!folderData.ok) throw new Error(folderData.error || 'Unknown error reading the folder.');
+    } catch (err) {
+      content.innerHTML = '<div class="status error">Could not load this folder:\n' + err.message + '</div>';
+      return;
+    }
+
+    // Every sheet file's every format, plus the per-asset feedback prefetch,
+    // fetched in parallel - this used to be one `await` per request in a
+    // sequential loop, which on a campaign with several sheets/tabs was most
+    // of the page's load time.
+    const primarySheetId = folderData.sheets[0] && folderData.sheets[0].id;
+    const sectionPromises = folderData.sheets.flatMap(sheet =>
+      FORMATS.map(format => fetchFormatSection(sheet, format, campaign.folderId))
+    );
+    const assetFeedbackPromise = primarySheetId
+      ? fetch(apiUrl({ action: 'assetFeedback', sheetId: primarySheetId, folderId: campaign.folderId }))
+          .then(res => res.json())
+          .then(data => (data.ok ? data.byFile || {} : {}))
+          .catch(() => ({}))
+      : Promise.resolve({});
+    const organicPromise = folderData.sheets[0]
+      ? fetchOrganicSection(folderData.sheets[0], campaign.folderId)
+      : Promise.resolve(null);
+
+    const [sectionResults, assetFeedbackByFile, organicSection] = await Promise.all([
+      Promise.all(sectionPromises),
+      assetFeedbackPromise,
+      organicPromise,
+    ]);
+    const sheetSections = sectionResults.filter(Boolean);
+
+    renderCampaign(folderData, sheetSections, { id: primarySheetId, folderId: campaign.folderId }, assetFeedbackByFile, organicSection);
+  }
+
+  function appendPillList(container, label, headers, values) {
+    const items = headers.map(h => values[h]).filter(v => v != null && String(v).trim() !== '');
+    if (!items.length) return;
+    const h5 = document.createElement('h5');
+    h5.textContent = `${label} (${items.length})`;
+    container.appendChild(h5);
+    const list = document.createElement('div');
+    list.className = 'pill-list';
+    items.forEach(text => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = text;
+      list.appendChild(pill);
+    });
+    container.appendChild(list);
+  }
+
+  // Search Themes is one semicolon-joined string, not a set of headers like
+  // Headlines/Descriptions - split it into the same pill style instead of
+  // folding it into the meta rows (a dozen keywords in one line is its own
+  // kind of unreadable blob).
+  function appendSearchThemes(container, raw) {
+    const items = String(raw || '').split(';').map(s => s.trim()).filter(Boolean);
+    if (!items.length) return;
+    const h5 = document.createElement('h5');
+    h5.textContent = `Search themes (${items.length})`;
+    container.appendChild(h5);
+    const list = document.createElement('div');
+    list.className = 'pill-list';
+    items.forEach(text => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = text;
+      list.appendChild(pill);
+    });
+    container.appendChild(list);
+  }
+
+  function appendLineList(container, label, headers, values) {
+    const items = headers.map(h => values[h]).filter(v => v != null && String(v).trim() !== '');
+    if (!items.length) return;
+    const h5 = document.createElement('h5');
+    h5.textContent = `${label} (${items.length})`;
+    container.appendChild(h5);
+    const ul = document.createElement('ul');
+    ul.className = 'line-list';
+    items.forEach(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      ul.appendChild(li);
+    });
+    container.appendChild(ul);
+  }
+
+  // Shared Approved-checkbox + Feedback-textarea controls, appended to
+  // either a Meta copy-variant card or a Google asset-group card alike -
+  // same row-keyed save payload shape, only the row number/sheetRef differ.
+  function appendRowControls(card, approvedHeader, feedbackHeader, sheetRef, row, values) {
+    if (!approvedHeader && !feedbackHeader) return;
+    const controls = document.createElement('div');
+    controls.className = 'google-group-controls';
+
+    if (approvedHeader) {
+      const label = document.createElement('label');
+      label.className = 'checkbox';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = values[approvedHeader] === true || String(values[approvedHeader]).toUpperCase() === 'TRUE';
+      const status = document.createElement('span');
+      status.className = 'save-indicator';
+      attachAutoSave(cb, status, (value) => rowSavePayload(sheetRef, row, { [approvedHeader]: value }));
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode('Approved'));
+      controls.appendChild(label);
+      controls.appendChild(status);
+    }
+
+    if (feedbackHeader) {
+      const ta = document.createElement('textarea');
+      ta.placeholder = 'Feedback';
+      ta.value = values[feedbackHeader] || '';
+      const status = document.createElement('span');
+      status.className = 'save-indicator';
+      attachAutoSave(ta, status, (value) => rowSavePayload(sheetRef, row, { [feedbackHeader]: value }));
+      controls.appendChild(ta);
+      controls.appendChild(status);
+    }
+
+    card.appendChild(controls);
+  }
+
+  // Compact, consolidated rendering for the Meta format: one card per copy
+  // variant (= one sheet row), 2 per row, instead of one wide scrollable
+  // table - the table's own columns (hook/body/headline) become a heading,
+  // a body paragraph and a headline pill inside the card.
+  function renderMetaCopyCards(headers, rows, sheetRef) {
+    const hookHeader = headers.find(h => HOOK_PATTERN.test(h));
+    const bodyHeader = headers.find(h => BODY_PATTERN.test(h));
+    if (!hookHeader && !bodyHeader) return null; // not a Meta-shaped tab
+
+    const copyNumberHeader = headers.find(h => COPY_NUMBER_PATTERN.test(h));
+    const headlineHeader = headers.find(h => META_HEADLINE_PATTERN.test(h));
+    const approvedHeader = headers.find(h => APPROVED_PATTERN.test(h));
+    const feedbackHeader = headers.find(h => FEEDBACK_PATTERN.test(h));
+
+    const wrap = document.createElement('div');
+    wrap.className = 'copy-group-grid';
+
+    rows.forEach(({ row, values }) => {
+      // Unused padding rows (e.g. COPY NUMBER 16-19 with nothing filled in
+      // but Approved=FALSE) have no hook and no body - skip rendering a
+      // card for those rather than showing an empty "Copy 17" placeholder.
+      const hookVal = hookHeader ? values[hookHeader] : '';
+      const bodyVal = bodyHeader ? values[bodyHeader] : '';
+      if (!String(hookVal || '').trim() && !String(bodyVal || '').trim()) return;
+
+      const card = document.createElement('div');
+      card.className = 'copy-card';
+
+      const copyNum = copyNumberHeader ? values[copyNumberHeader] : null;
+      const h4 = document.createElement('h4');
+      h4.textContent = (hookHeader && values[hookHeader]) || (copyNum ? `Copy ${copyNum}` : '(untitled)');
+      card.appendChild(h4);
+
+      if (copyNum != null && String(copyNum).trim() !== '') {
+        const meta = document.createElement('div');
+        meta.className = 'copy-card-meta';
+        meta.textContent = `Copy ${copyNum}`;
+        card.appendChild(meta);
+      }
+
+      if (bodyHeader && values[bodyHeader]) {
+        const p = document.createElement('p');
+        p.className = 'copy-card-body';
+        p.textContent = values[bodyHeader];
+        card.appendChild(p);
+      }
+
+      if (headlineHeader && values[headlineHeader]) {
+        const h5 = document.createElement('h5');
+        h5.textContent = 'Headline';
+        card.appendChild(h5);
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = values[headlineHeader];
+        card.appendChild(pill);
+      }
+
+      appendRowControls(card, approvedHeader, feedbackHeader, sheetRef, row, values);
+      wrap.appendChild(card);
+    });
+
+    return wrap;
+  }
+
+  // Compact, consolidated rendering for the Google PMax format: one card per
+  // asset group (= one sheet row) instead of a 25+-column table. Headlines /
+  // long headlines / descriptions each collapse into a single chip or
+  // bullet list inside the card rather than one column per header.
+  function renderGoogleAssetGroups(headers, rows, sheetRef) {
+    if (!headers.some(h => HEADLINE_PATTERN.test(h))) return null; // not a Google-shaped tab
+
+    const approvedHeader = headers.find(h => APPROVED_PATTERN.test(h));
+    const feedbackHeader = headers.find(h => FEEDBACK_PATTERN.test(h));
+    const byNumber = (pattern) => headers.filter(h => pattern.test(h))
+      .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+    const headlineHeaders = byNumber(HEADLINE_PATTERN);
+    const longHeadlineHeaders = byNumber(LONG_HEADLINE_PATTERN);
+    const descriptionHeaders = byNumber(DESCRIPTION_PATTERN);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'copy-group-grid';
+
+    rows.forEach(({ row, values }) => {
+      const card = document.createElement('div');
+      card.className = 'google-group-card';
+
+      const h4 = document.createElement('h4');
+      h4.textContent = values['Asset Group'] || '(untitled asset group)';
+      card.appendChild(h4);
+
+      // One labelled row per field instead of a single joined string - a run-on
+      // "Category · URL · paths · business name · CTA" line reads as one
+      // undifferentiated blob, hard to pick a single value out of.
+      const metaFields = GOOGLE_META_FIELDS.filter(h => values[h] != null && String(values[h]).trim() !== '');
+      if (metaFields.length) {
+        const meta = document.createElement('div');
+        meta.className = 'google-group-meta';
+        metaFields.forEach(h => {
+          const row = document.createElement('div');
+          row.className = 'google-group-meta-row';
+          const label = document.createElement('span');
+          label.className = 'google-group-meta-label';
+          label.textContent = h + ':';
+          const value = document.createElement('span');
+          value.className = 'google-group-meta-value';
+          value.textContent = values[h];
+          row.appendChild(label);
+          row.appendChild(value);
+          meta.appendChild(row);
+        });
+        card.appendChild(meta);
+      }
+
+      appendPillList(card, 'Headlines', headlineHeaders, values);
+      appendLineList(card, 'Long headlines', longHeadlineHeaders, values);
+      appendLineList(card, 'Descriptions', descriptionHeaders, values);
+      appendSearchThemes(card, values['Search Themes']);
+
+      appendRowControls(card, approvedHeader, feedbackHeader, sheetRef, row, values);
+      wrap.appendChild(card);
+    });
+
+    return wrap;
+  }
+
+  // One card per Organic Posts row, each embedding the real Facebook post
+  // via the Page Plugin iframe (no Facebook SDK/app ID needed for a public
+  // post) instead of linking out to Drive or Facebook - this is for content
+  // that was never in Drive to begin with. A row with no recognizable
+  // Facebook URL still gets a card with its label and an error note, rather
+  // than silently vanishing.
+  function renderOrganicPosts(headers, rows, sheetRef) {
+    const urlHeader = headers.find(h => FACEBOOK_URL_HEADER_PATTERN.test(h));
+    if (!urlHeader) return null; // not an Organic Posts-shaped tab
+    const labelHeader = headers.find(h => LABEL_HEADER_PATTERN.test(h));
+    const approvedHeader = headers.find(h => APPROVED_PATTERN.test(h));
+    const feedbackHeader = headers.find(h => FEEDBACK_PATTERN.test(h));
+
+    const wrap = document.createElement('div');
+    wrap.className = 'organic-grid';
+
+    rows.forEach(({ row, values }) => {
+      const url = String(values[urlHeader] || '').trim();
+      if (!url) return; // blank padding row
+
+      const card = document.createElement('div');
+      card.className = 'organic-card';
+
+      const h4 = document.createElement('h4');
+      h4.textContent = (labelHeader && values[labelHeader]) || '(untitled post)';
+      card.appendChild(h4);
+
+      let isValidUrl = true;
+      try { new URL(url); } catch (err) { isValidUrl = false; }
+
+      if (isValidUrl) {
+        // Link only - no iframe preview. Facebook's Page Plugin reliably shows
+        // "Video Unavailable" for these posts (Meta blocking unauthenticated
+        // third-party playback), so a broken-looking black box was worse than
+        // no preview at all. Lionel's call: link out instead.
+        const openLink = document.createElement('a');
+        openLink.className = 'fb-open-link';
+        openLink.href = url;
+        openLink.target = '_blank';
+        openLink.rel = 'noopener noreferrer';
+        openLink.textContent = 'View post on Facebook ↗';
+        card.appendChild(openLink);
+      } else {
+        const div = document.createElement('div');
+        div.className = 'status error';
+        div.textContent = 'Not a valid URL: ' + url;
+        card.appendChild(div);
+      }
+
+      appendRowControls(card, approvedHeader, feedbackHeader, sheetRef, row, values);
+      wrap.appendChild(card);
+    });
+
+    return wrap.children.length ? wrap : null;
+  }
+
+  function renderCampaignInfo(headers, rows, allowlist) {
+    const infoHeaders = allowlist
+      ? headers.filter(h => allowlist.includes(h))
+      : headers.filter(h => {
+          const excluded = COPY_TABLE_PATTERN.test(h) || APPROVED_PATTERN.test(h) || FEEDBACK_PATTERN.test(h);
+          return h.trim() && !excluded;
+        });
+    if (!infoHeaders.length) return null;
+
+    const grid = document.createElement('div');
+    grid.className = 'field-grid';
+    infoHeaders.forEach(h => {
+      // Campaign-level fields are expected constant across rows - show the
+      // first non-blank value found for this header, across all rows.
+      const value = rows.map(r => r.values[h]).find(v => v != null && String(v).trim() !== '') || '';
+      const label = document.createElement('div');
+      label.className = 'field-label';
+      label.textContent = h.replace(/\s*\n\s*/g, ' ');
+      const val = document.createElement('div');
+      val.className = 'field-value';
+      val.textContent = value;
+      grid.appendChild(label);
+      grid.appendChild(val);
+    });
+    return grid;
+  }
+
+  // Parses a saved "Channels" value ("Meta", "Google", "Meta, Google", "")
+  // into which of the two checkboxes should start checked.
+  function parseChannels(raw) {
+    const text = String(raw || '').toLowerCase();
+    return { meta: text.includes('meta'), google: text.includes('google') };
+  }
+
+  // Which of the 4 CREATIVE_GROUPS an asset belongs in, from its saved
+  // Channels value - "both" when both boxes are checked, "none" when
+  // neither is (not yet classified), otherwise whichever single one is.
+  function creativeGroupKey(fileName, assetFeedbackByFile) {
+    const existing = assetFeedbackByFile[fileName];
+    const parsed = parseChannels(existing && existing.Channels);
+    if (parsed.meta && parsed.google) return 'both';
+    if (parsed.meta) return 'meta';
+    if (parsed.google) return 'google';
+    return 'none';
+  }
+
+  function renderAssetFeedbackControls(fileName, primarySheetRef, existing) {
+    const grid = document.createElement('div');
+    grid.className = 'asset-feedback';
+
+    const approvedLabel = document.createElement('div');
+    approvedLabel.className = 'field-label';
+    approvedLabel.textContent = 'Approved';
+    const approvedVal = document.createElement('div');
+    const wrap = document.createElement('label');
+    wrap.className = 'checkbox';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = existing && (existing.Approved === true || String(existing.Approved).toUpperCase() === 'TRUE');
+    const cbStatus = document.createElement('span');
+    cbStatus.className = 'save-indicator';
+    wrap.appendChild(cb);
+    wrap.appendChild(document.createTextNode('Approved'));
+    approvedVal.appendChild(wrap);
+    approvedVal.appendChild(cbStatus);
+    grid.appendChild(approvedLabel);
+    grid.appendChild(approvedVal);
+
+    // Usable-for is stated once already, by whichever creative-group heading
+    // this asset's card sits under ("Applicable for Meta Ads & Google Ads"
+    // etc.) - repeating it as a checkbox on every single card was redundant.
+    // Editing Channels now happens directly in the sheet's Asset Feedback
+    // tab, not from this UI.
+
+    const feedbackLabel = document.createElement('div');
+    feedbackLabel.className = 'field-label';
+    feedbackLabel.textContent = 'Feedback';
+    const feedbackVal = document.createElement('div');
+    const ta = document.createElement('textarea');
+    ta.value = (existing && existing.Feedback) || '';
+    const taStatus = document.createElement('span');
+    taStatus.className = 'save-indicator';
+    feedbackVal.appendChild(ta);
+    feedbackVal.appendChild(document.createElement('br'));
+    feedbackVal.appendChild(taStatus);
+    grid.appendChild(feedbackLabel);
+    grid.appendChild(feedbackVal);
+
+    if (!primarySheetRef.id) return grid; // No sheet in this folder to save into.
+
+    attachAutoSave(cb, cbStatus, (value) =>
+      ({ sheetId: primarySheetRef.id, fileName, updates: { Approved: value }, folderId: primarySheetRef.folderId })
+    );
+    attachAutoSave(ta, taStatus, (value) =>
+      ({ sheetId: primarySheetRef.id, fileName, updates: { Feedback: value }, folderId: primarySheetRef.folderId })
+    );
+    return grid;
+  }
+
+  function buildImageBlock(img, primarySheetRef, assetFeedbackByFile) {
+    const block = document.createElement('div');
+    block.className = 'asset-block';
+    const h4 = document.createElement('h4');
+    h4.textContent = img.name;
+    block.appendChild(h4);
+    const el = document.createElement('img');
+    el.src = IMAGE_FULL(img.id);
+    el.alt = img.name;
+    el.loading = 'lazy';
+    el.decoding = 'async';
+    block.appendChild(el);
+    block.appendChild(renderAssetFeedbackControls(img.name, primarySheetRef, assetFeedbackByFile[img.name]));
+    return block;
+  }
+
+  function buildVideoBlock(v, primarySheetRef, assetFeedbackByFile) {
+    const block = document.createElement('div');
+    block.className = 'asset-block';
+    const h4 = document.createElement('h4');
+    h4.textContent = v.name;
+    block.appendChild(h4);
+    const wrap = document.createElement('div');
+    wrap.className = 'video-wrap';
+    // Real aspect ratio from Drive's videoMediaMetadata when available,
+    // instead of assuming 16:9 - this video is actually portrait, and
+    // forcing landscape either stretched or letterboxed it.
+    if (v.width && v.height) {
+      wrap.style.paddingTop = (v.height / v.width * 100) + '%';
+    }
+    const iframe = document.createElement('iframe');
+    iframe.src = VIDEO_PREVIEW(v.id);
+    iframe.loading = 'lazy';
+    iframe.allow = 'autoplay';
+    iframe.title = v.name;
+    wrap.appendChild(iframe);
+    block.appendChild(wrap);
+    block.appendChild(renderAssetFeedbackControls(v.name, primarySheetRef, assetFeedbackByFile[v.name]));
+    return block;
+  }
+
+  function renderCampaign(folderData, sheetSections, primarySheetRef, assetFeedbackByFile, organicSection) {
+    content.innerHTML = '';
+
+    // Meta Ads section, then Google Ads section, each full width, each
+    // stacked below the other (sheetSections is already Meta-before-Google
+    // per FORMATS' own order).
+    sheetSections.forEach(({ sheet, format, sheetRef, sheetData, error }) => {
+      const section = document.createElement('section');
+      section.className = 'ads-section ' + (format === 'Google' ? 'google' : 'meta');
+      const h3 = document.createElement('h3');
+      h3.textContent = format === 'Google' ? 'Google Ads' : 'Meta Ads';
+      section.appendChild(h3);
+
+      if (error) {
+        const div = document.createElement('div');
+        div.className = 'status error';
+        div.textContent = error;
+        section.appendChild(div);
+        content.appendChild(section);
+        return;
+      }
+
+      const { headers, rows } = sheetData;
+
+      if (format === 'Google') {
+        // Campaign details first, same as Meta's own placement - the 12
+        // campaign-constant columns added alongside the per-asset-group ones.
+        const campaignInfo = renderCampaignInfo(headers, rows, GOOGLE_CAMPAIGN_INFO_HEADERS);
+        if (campaignInfo) {
+          const infoHeading = document.createElement('h4');
+          infoHeading.className = 'block-heading';
+          infoHeading.textContent = 'Campaign details';
+          section.appendChild(infoHeading);
+          section.appendChild(campaignInfo);
+        }
+        const groups = renderGoogleAssetGroups(headers, rows, sheetRef);
+        if (groups) {
+          if (campaignInfo) {
+            const groupsHeading = document.createElement('h4');
+            groupsHeading.className = 'block-heading';
+            groupsHeading.textContent = 'Asset groups';
+            section.appendChild(groupsHeading);
+          }
+          section.appendChild(groups);
+        }
+      } else {
+        // Campaign details first (Lionel's request) - the copy cards repeat
+        // per variant, so leading with the once-only overview reads better.
+        const campaignInfo = renderCampaignInfo(headers, rows);
+        if (campaignInfo) {
+          const infoHeading = document.createElement('h4');
+          infoHeading.className = 'block-heading';
+          infoHeading.textContent = 'Campaign details';
+          section.appendChild(infoHeading);
+          section.appendChild(campaignInfo);
+        }
+        const cards = renderMetaCopyCards(headers, rows, sheetRef);
+        if (cards) {
+          if (campaignInfo) {
+            const copyHeading = document.createElement('h4');
+            copyHeading.className = 'block-heading';
+            copyHeading.textContent = 'Copy';
+            section.appendChild(copyHeading);
+          }
+          section.appendChild(cards);
+        }
+      }
+
+      content.appendChild(section);
+    });
+
+    // Organic Posts - real embedded Facebook posts, shown after the paid
+    // ads sections and before the Drive creatives grid, since this content
+    // was never a Drive file to begin with.
+    if (organicSection) {
+      const section = document.createElement('section');
+      section.className = 'ads-section organic-section meta';
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Organic Posts';
+      section.appendChild(h3);
+
+      if (organicSection.error) {
+        const div = document.createElement('div');
+        div.className = 'status error';
+        div.textContent = organicSection.error;
+        section.appendChild(div);
+      } else {
+        const { headers, rows } = organicSection.sheetData;
+        const posts = renderOrganicPosts(headers, rows, organicSection.sheetRef);
+        if (posts) section.appendChild(posts);
+      }
+
+      content.appendChild(section);
+    }
+
+    // Creatives grouped by saved Channels applicability (both / Meta-only /
+    // Google-only / not yet classified) - images before videos within each
+    // group, each still its own two-column grid.
+    let anyCreatives = false;
+    CREATIVE_GROUPS.forEach(g => {
+      const imgs = folderData.images.filter(img => creativeGroupKey(img.name, assetFeedbackByFile) === g.key);
+      const vids = folderData.videos.filter(v => creativeGroupKey(v.name, assetFeedbackByFile) === g.key);
+      if (!imgs.length && !vids.length) return;
+      anyCreatives = true;
+
+      const heading = document.createElement('h4');
+      heading.className = 'block-heading creative-group-heading ' + g.cls;
+      heading.textContent = g.label;
+      content.appendChild(heading);
+
+      if (imgs.length) {
+        const grid = document.createElement('div');
+        grid.className = 'asset-grid';
+        imgs.forEach(img => grid.appendChild(buildImageBlock(img, primarySheetRef, assetFeedbackByFile)));
+        content.appendChild(grid);
+      }
+      if (vids.length) {
+        const grid = document.createElement('div');
+        grid.className = 'asset-grid';
+        vids.forEach(v => grid.appendChild(buildVideoBlock(v, primarySheetRef, assetFeedbackByFile)));
+        content.appendChild(grid);
+      }
+    });
+
+    if (!sheetSections.length && !anyCreatives) {
+      content.innerHTML = '<div class="status">This folder has no images, videos, or sheets yet.</div>';
+    }
+  }
+
+  async function init() {
+    let API_CLIENTS = [];
+    try {
+      const [clientsRes, configRes] = await Promise.all([
+        fetch('./clients.json', { cache: 'no-store' }),
+        fetch('./config.json', { cache: 'no-store' })
+      ]);
+      API_CLIENTS = await clientsRes.json();
+      const config = await configRes.json();
+      API_ENDPOINT = config.apiEndpoint;
+    } catch (err) {
+      content.innerHTML = '<div class="status error">Could not load clients.json or config.json.</div>';
+      return;
+    }
+
+    if (!API_ENDPOINT || API_ENDPOINT.includes('REPLACE_WITH')) {
+      content.innerHTML = '<div class="status error">config.json\'s "apiEndpoint" is not set.</div>';
+      return;
+    }
+
+    // Pull every active campaign from every client's registry Sheet, in
+    // parallel - these are independent reads, no reason to wait on one
+    // client's registry before starting the next.
+    const perClient = await Promise.all(API_CLIENTS.map(async (c) => {
+      try {
+        const res = await fetch(apiUrl({ action: 'registry', sheetId: c.registrySheetId }));
+        const data = await res.json();
+        return data.ok ? data.rows.map(r => ({ label: `${c.client}, ${r.label}`, folderId: r.folderId })) : [];
+      } catch (err) {
+        return []; // Skip a client whose registry can't be read rather than failing the whole page.
+      }
+    }));
+    CAMPAIGNS = perClient.flat();
+
+    const params = new URLSearchParams(location.search);
+    const requestedId = params.get('folder');
+    renderNav(requestedId);
+
+    const target = CAMPAIGNS.find(c => c.folderId === requestedId) || CAMPAIGNS[0];
+    if (target) loadCampaign(target, !requestedId);
+    else content.innerHTML = '<div class="status">No active campaigns found in any client registry.</div>';
+  }
+
+  window.addEventListener('popstate', () => {
+    const params = new URLSearchParams(location.search);
+    const id = params.get('folder');
+    const target = CAMPAIGNS.find(c => c.folderId === id);
+    if (target) loadCampaign(target, false);
+  });
+
+  init();
+</script>
+
+</body>
+</html>
